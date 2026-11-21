@@ -25,7 +25,7 @@ android {
     sourceSets {
         main {
             java {
-                exclude 'org/firstinspires/ftc/teamcode/Decode2025**', 'org/firstinspires/ftc/teamcode/IntoTheDeep2024**', 'org/firstinspires/ftc/teamcode/TeleOpOld**', 'org/firstinspires/ftc/teamcode/CenterStage20232024**'
+                exclude 'org/firstinspires/ftc/teamcode/Decode2025**', 'org/firstinspires/ftc/teamcode/IntoTheDeep2024**', 'org/firstinspires/ftc/teamcode/TeleOpOld**', 'org/firstinspires/ftc/teamcode/CenterStage20232024**', 'org/firstinspires/ftc/teamcode/HiddenUnsorted**'
             }
         }
     }
