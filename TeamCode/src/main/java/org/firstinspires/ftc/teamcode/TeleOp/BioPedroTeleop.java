@@ -13,6 +13,7 @@ import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.follower.ManualDrive;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -27,7 +28,7 @@ public class BioPedroTeleop extends OpMode {
     int scenario = 0;
 
     DcMotorEx Intake;
-    DcMotorEx Launcher;
+    DcMotor Launcher;
 
     Servo Stopper;
 
@@ -47,6 +48,7 @@ public class BioPedroTeleop extends OpMode {
     boolean condition1 = false;
     boolean condition2 = false;
     int timesRun = 0;
+    double tempDouble = 1800;
 
     boolean autoDrive = false;
     boolean runningRoutineNoDrive = false;
@@ -62,11 +64,13 @@ public class BioPedroTeleop extends OpMode {
         follower = Constants.create(hardwareMap);
 
         Intake = hardwareMap.get(DcMotorEx .class, "Intake");
-        Launcher = hardwareMap.get(DcMotorEx .class, "Launcher");
+        Launcher = hardwareMap.get(DcMotor .class, "Launcher");
         Stopper = hardwareMap.get(Servo.class, "Stopper");
 
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
         ExpansionHub_ServoController = hardwareMap.get(ServoController.class, "Expansion Hub");
+
+        Launcher.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         ControlHub_ServoController.pwmDisable();
         ExpansionHub_ServoController.pwmDisable();
@@ -159,104 +163,97 @@ public class BioPedroTeleop extends OpMode {
             wheel_Speed -= 0.125;
         }
 
-        if (gamepad1.dpadUpWasPressed() && launcher_Speed < 1) {
-            launcher_Speed += 0.03125;
-        }
+        if(!(runningRoutineYesDrive || runningRoutineNoDrive)) {
+            if (gamepad1.dpadUpWasPressed() && launcher_Speed < 1) {
+                launcher_Speed += 0.03125;
+            }
 
-        //Optional way to change slow mode strength
-        if (gamepad1.dpadDownWasPressed() && launcher_Speed > 0) {
-            launcher_Speed -= 0.03125;
-        }
+            //Optional way to change slow mode strength
+            if (gamepad1.dpadDownWasPressed() && launcher_Speed > 0) {
+                launcher_Speed -= 0.03125;
+            }
 
-        if (gamepad1.dpadRightWasPressed() && intake_Speed < 1) {
-            intake_Speed += 0.125;
-        }
+            if (gamepad1.dpadRightWasPressed() && intake_Speed < 1) {
+                intake_Speed += 0.125;
+            }
 
-        //Optional way to change slow mode strength
-        if (gamepad1.dpadLeftWasPressed() && intake_Speed > 0) {
-            intake_Speed -= 0.125;
-        }
+            //Optional way to change slow mode strength
+            if (gamepad1.dpadLeftWasPressed() && intake_Speed > 0) {
+                intake_Speed -= 0.125;
+            }
 
-        if (gamepad1.yWasPressed() && !runningRoutineYesDrive) {
-            doLauncher = !doLauncher;
-        }
+            if (gamepad1.bWasPressed()) {
+                doIntake = !doIntake;
+            }
 
-        if (gamepad1.bWasPressed()) {
-            doIntake = !doIntake;
-        }
 
-        if (gamepad1.xWasPressed() && !runningRoutineYesDrive) {
-            stopperUp = !stopperUp;
-        }
 
-        if (gamepad2.xWasPressed() && !runningRoutineYesDrive) { // launch 1
-            launch1 = true;
-            runningRoutineYesDrive = true;
-            stopperUp = false;
-            routine = "Launch 1";
-            Stopper.setPosition(StopperServo_Normal);
-            timer1 = System.currentTimeMillis();
-        }
+            if (gamepad2.bWasPressed()) {
+                doLauncher = !doLauncher;
+            }
 
-        if(gamepad2.yWasPressed() && !runningRoutineYesDrive) { // launch all
-            launchAll = true;
-            runningRoutineYesDrive = true;
-            stopperUp = false;
-            routine = "Launch All";
-            timesRun = 0;
-            Stopper.setPosition(StopperServo_Normal);
-            timer1 = System.currentTimeMillis();
-        }
+            if (gamepad2.yWasPressed()) {
+                stopperUp = !stopperUp;
+            }
 
-        if(doLauncher) {
-            Launcher.setPower(launcher_Speed);
-        } else {
-            Launcher.setPower(0);
-        }
+            if (gamepad2.xWasPressed()) { // launch 1
+                launch1 = true;
+                runningRoutineYesDrive = true;
+                stopperUp = false;
+                routine = "Launch 1";
+                timesRun = 0;
+                Stopper.setPosition(StopperServo_Normal);
+                timer1 = System.currentTimeMillis();
+                //tempDouble = speedToVelocity(launcher_Speed);
+            }
 
-        if(doIntake) {
-            Intake.setPower(intake_Speed);
-        } else {
-            Intake.setPower(0);
-        }
+            if(gamepad2.aWasPressed()) { // launch all
+                launchAll = true;
+                runningRoutineYesDrive = true;
+                stopperUp = false;
+                routine = "Launch All";
+                timesRun = 0;
+                Stopper.setPosition(StopperServo_Normal);
+                timer1 = System.currentTimeMillis();
+                //tempDouble = speedToVelocity(launcher_Speed);
+            }
 
-        if(stopperUp) {
-            Stopper.setPosition(StopperServo_Up);
-        } else {
-            Stopper.setPosition(StopperServo_Normal);
+            if (doLauncher) {
+                Launcher.setPower(launcher_Speed);
+            } else {
+                Launcher.setPower(0);
+            }
+
+            if (doIntake) {
+                Intake.setPower(intake_Speed);
+            } else {
+                Intake.setPower(0);
+            }
+
+            if (stopperUp) {
+                Stopper.setPosition(StopperServo_Up);
+            } else {
+                Stopper.setPosition(StopperServo_Normal);
+            }
         }
 
 
         // * Routines *
 
+        /*
         if(runningRoutineYesDrive) {
-            if (launch1) {
-                Launcher.setPower(launcher_Speed);
-                if(!condition1 && System.currentTimeMillis()-timer1 >= tLaunchDelay)
-                {
-                    condition1 = true;
-                    timer2 = System.currentTimeMillis();
-                } else if(condition1) {
-                    Stopper.setPosition(StopperServo_Up);
-                    if(System.currentTimeMillis()-timer2 >= tStopperUp) {
-                        Stopper.setPosition(StopperServo_Normal);
-                        Launcher.setPower(0);
-
-                        condition1 = false;
-                        runningRoutineYesDrive = false;
-                        launch1 = false;
-                    } else {
-                        routineLog = "Waiting for pollen to be launched";
-                    }
-                } else {
-                    routineLog = "Waiting for launcher to get to target speed";
-                }
+            if(gamepad1.backWasPressed() || gamepad2.backWasPressed()) {
+                runningRoutineYesDrive = false;
+                launch1 = false;
+                launchAll = false;
+                return;
             }
 
-            if(launchAll) {
+            if (launch1) {
+
                 if(timesRun < 1) {
                     Launcher.setPower(launcher_Speed);
-                    if (!condition1 && System.currentTimeMillis() - timer1 >= tLaunchDelay) {
+                    if (!condition1 && Launcher.getVelocity() >= tempDouble) {
                         condition1 = true;
                         timer2 = System.currentTimeMillis();
                     } else if (condition1) {
@@ -271,16 +268,44 @@ public class BioPedroTeleop extends OpMode {
                             routineLog = "Waiting for pollen to be launched";
                         }
                     } else {
-                        routineLog = "Waiting for launcher to get to target speed";
+                        routineLog = "Waiting for launcher to get to target speed" + tempDouble;
                     }
-                } else {
-                    Launcher.setPower(0);
-
+                } else if (System.currentTimeMillis() - timer1 >= 500) {
                     runningRoutineYesDrive = false;
                     launch1 = false;
+                } else {
+                    routineLog = "Waiting for last pollen to fire";
+                }
+            } else if(launchAll) {
+                if(timesRun < 3) {
+                    Launcher.setPower(launcher_Speed);
+                    if (!condition1 && Launcher.getVelocity() >= tempDouble && (System.currentTimeMillis() - timer1 >= tLaunchDelay)) {
+                        condition1 = true;
+                        timer2 = System.currentTimeMillis();
+                    } else if (condition1) {
+                        Stopper.setPosition(StopperServo_Up);
+                        if (System.currentTimeMillis() - timer2 >= tStopperUp) {
+                            Stopper.setPosition(StopperServo_Normal);
+
+                            condition1 = false;
+                            timer1 = System.currentTimeMillis();
+                            timesRun++;
+                        } else {
+                            routineLog = "Waiting for pollen to be launched";
+                        }
+                    } else {
+                        routineLog = "Waiting for launcher to get to target speed: " + tempDouble;
+                    }
+                } else if (System.currentTimeMillis() - timer1 >= 500) {
+                    runningRoutineYesDrive = false;
+                    launchAll = false;
+                } else {
+                    routineLog = "Waiting for last pollen to fire";
                 }
             }
         }
+
+         */
 
         follower.update();
         Pose robotPose = follower.pose(); // returns a Pose object
@@ -295,6 +320,8 @@ public class BioPedroTeleop extends OpMode {
             if (runningRoutineYesDrive) {
                 telemetry.addData("***Running routine***", routine);
                 telemetry.addData("Log", routineLog);
+                //telemetry.addData("Target Speed", tempDouble);
+                //telemetry.addData("Target Speed", tempDouble + " / " + Launcher.getVelocity());
                 telemetry.addData("Times Run", timesRun);
                 telemetry.addData("Condition 1", condition1);
                 telemetry.addData("Condition 2", condition2);
@@ -318,7 +345,7 @@ public class BioPedroTeleop extends OpMode {
             telemetry.addData("Stopper up", stopperUp);
 
             telemetry.addLine("\nOther info:");
-            telemetry.addData("VLauncher", Launcher.getVelocity());
+            //telemetry.addData("VLauncher", Launcher.getVelocity());
             telemetry.addData("PStopper", Stopper.getPosition());
 
         } else {
