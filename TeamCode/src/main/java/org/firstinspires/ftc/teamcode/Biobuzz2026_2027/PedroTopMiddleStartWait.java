@@ -10,8 +10,8 @@ import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Normal;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Up;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.defIntake;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.defLauncher;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate2;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate3;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate1;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate2Right;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate4;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.launchPoseTop;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.parkPoseTop;
@@ -65,21 +65,21 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         ServoController ExpansionHub_ServoController;
 
         // start3 to park paths
-        private Path start3ToInter1(){
+        private Path start3ToLaunch(){
             return line(start3Pose, launchPoseTop).linear(start3Pose, launchPoseTop);
         }
+        private Path launchToInter1(){
+            return line(launchPoseTop, intermediate1).linear(launchPoseTop, intermediate1);
+        }
         private Path inter1ToInter2(){
-            return line(launchPoseTop, intermediate2).linear(launchPoseTop, intermediate2);
+            return line(intermediate1, intermediate2Right).linear(intermediate1, intermediate2Right);
         }
-        private Path inter2ToInter3(){
-            return line(intermediate2, intermediate3).linear(intermediate2, intermediate3);
+        private Path inter2ToPark() {
+            return line(intermediate2Right, parkPoseTop).constant(parkPoseTop);
         }
-        private Path inter3ToInter4() {
-            return line(intermediate3, intermediate4).linear(intermediate3, intermediate4);
-        }
-        private Path inter4ToPark(){
+        /* private Path inter4ToPark(){
             return line(intermediate4,parkPoseTop).linear(intermediate4,parkPoseTop);
-        }
+        } */
         private Path shimmyForward(){
             return line(launchPoseTop, shimForward).constant(launchPoseTop);
         }
@@ -91,12 +91,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
             return sequential(
                     waitMs(8000),
                     DDDDDstageUp,
-                    follow(follower,start3ToInter1()),
+                    follow(follower,start3ToLaunch()),
+                    DDDDDstageUp,
+                    intakeOn,
                     DDDDDstageUp,
                     launch2Cmd,
-                    DDDDDstageUp,
-                    waitMs(1000),
-                    intakeOn,
                     DDDDDstageUp,
                     waitMs(400),
                     follow(follower,shimmyForward()),
@@ -112,13 +111,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                     DDDDDstageUp,
                     resetCmd,
                     DDDDDstageUp,
+                    follow(follower,launchToInter1()),
+                    DDDDDstageUp,
                     follow(follower,inter1ToInter2()),
                     DDDDDstageUp,
-                    follow(follower,inter2ToInter3()),
-                    DDDDDstageUp,
-                    follow(follower,inter3ToInter4()),
-                    DDDDDstageUp,
-                    follow(follower,inter4ToPark())
+                    follow(follower,inter2ToPark())
             );
         }
         
@@ -171,7 +168,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                         // Wait for pollen to get through, then close gate
 
 
-                        Stopper.setPosition(StopperServo_Normal);
+                        //Stopper.setPosition(StopperServo_Normal);
 
                         condition1 = false;
                         timer1 = System.currentTimeMillis();
@@ -245,7 +242,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
             ControlHub_ServoController.pwmDisable();
             ExpansionHub_ServoController.pwmDisable();
 
-            Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
+            Launcher.setDirection(DcMotorSimple.Direction.FORWARD);
             Intake.setDirection(DcMotorSimple.Direction.REVERSE);
 
             follower = Constants.create(hardwareMap);

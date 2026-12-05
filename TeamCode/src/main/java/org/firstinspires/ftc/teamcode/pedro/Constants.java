@@ -31,6 +31,7 @@ public class Constants {
         );
     }
 
+    //TODO 1 Use http://192.168.43.1:10158/ for all procedures, updates upon reload
     @Tuner
     public static Procedure mecanumTuner() {
         return new MecanumTuner();
@@ -44,6 +45,8 @@ public class Constants {
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+
+        //TODO 2: Verify these are the right direction using the drivetrainConfig tester
     });
 
     @Tuner
@@ -51,50 +54,62 @@ public class Constants {
         return new Tests(hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig), (hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig)), () -> new Foresight(Constants.foresightConfig));
     }
 
+    //TODO 3 Use the driver hub to verify which port the pinpoint plugs into, then reupload code
+
     @Tuner
     public static Procedure pinpointTuner() {
         return new PinpointTuner();
     }
 
+
+    //TODO 4 Copy generated Pinpoint code here to replace old one :
+
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-8.048891082523376);
-        c.yPodOffset.set(-1.2915013531061608);
+        c.xPodOffset.set(2.9340170312115523);
+        c.yPodOffset.set(1.495052998460184);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
+
+    //TODO 5 Uncomment the below tuner, then reupload code
 
     @Tuner
     public static Procedure foresightTuner() {
         return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
     }
 
+
+
+
+    //TODO 6 Copy generated Foresight code here to replace old one :
+
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.2637255925311894);
-                Controller secondaryTranslationalForward = Controller.proportional(0.09743955956265783);
-                Controller primaryTranslationalLateral = Controller.proportional(0.39074417840838255);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.14436953304515787);
+                Controller primaryTranslationalForward = Controller.proportional(0.18811760172983574);
+                Controller secondaryTranslationalForward = Controller.proportional(0.06950442724427996);
+                Controller primaryTranslationalLateral = Controller.proportional(0.2490495416063554);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.09201715089723475);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.017847114267341934));
-                c.brake.set(Controller.proportionalFeedforward(0.015170047127240644));
+                c.coast.set(Controller.proportionalFeedforward(0.022673561634215356));
+                c.brake.set(Controller.proportionalFeedforward(0.01927252738908305));
 
-                c.headingFeedback.set(Controller.proportional(4.7843668598522076));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04772575372837674, 0.006852031544075388));
+                c.headingFeedback.set(Controller.proportional(5.068611990383002));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.051540546856635186, 0.0023165090334735087));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.05652385734693521, 0.0708815531987258));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0018128542319179486, 0.0011325518501350401));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.05732109457461703, 0.046970786631034385));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(8.18118121538672E-4, 0.0013715294577233115));
 
-                c.maxAchievableForwardVelocity.set(62.80493258517022);
-                c.maxAchievableStrafeVelocity.set(50.79467782972232);
-                c.naturalForwardDeceleration.set(28.705403764040383);
-                c.naturalStrafeDeceleration.set(51.6753680759313);
+                c.maxAchievableForwardVelocity.set(45.89061447275198);
+                c.maxAchievableStrafeVelocity.set(40.23044601588434);
+                c.naturalForwardDeceleration.set(35.20767798492602);
+                c.naturalStrafeDeceleration.set(52.003147685295204);
             }
     );
 }

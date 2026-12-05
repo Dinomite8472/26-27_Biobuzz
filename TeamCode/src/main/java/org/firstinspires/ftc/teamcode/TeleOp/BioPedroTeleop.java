@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
-@TeleOp(name = "(Use this) Bio-Pedro Teleop")
+@TeleOp(name = "(Old Bot) Bio-Pedro Teleop")
 public class BioPedroTeleop extends OpMode {
     private Follower follower;
 
@@ -28,7 +28,7 @@ public class BioPedroTeleop extends OpMode {
     int scenario = 0;
 
     DcMotorEx Intake;
-    DcMotor Launcher;
+    DcMotorEx Launcher;
 
     Servo Stopper;
 
@@ -64,7 +64,7 @@ public class BioPedroTeleop extends OpMode {
         follower = Constants.create(hardwareMap);
 
         Intake = hardwareMap.get(DcMotorEx .class, "Intake");
-        Launcher = hardwareMap.get(DcMotor .class, "Launcher");
+        Launcher = hardwareMap.get(DcMotorEx .class, "Launcher");
         Stopper = hardwareMap.get(Servo.class, "Stopper");
 
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
@@ -76,7 +76,7 @@ public class BioPedroTeleop extends OpMode {
         ExpansionHub_ServoController.pwmDisable();
 
         Intake.setDirection(DcMotorSimple.Direction.REVERSE);
-        Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
+        Launcher.setDirection(DcMotorSimple.Direction.FORWARD);
     }
     public void init_loop() { // only so I can use gamepad :p
         if(startPose == null) {
@@ -320,8 +320,8 @@ public class BioPedroTeleop extends OpMode {
             if (runningRoutineYesDrive) {
                 telemetry.addData("***Running routine***", routine);
                 telemetry.addData("Log", routineLog);
-                //telemetry.addData("Target Speed", tempDouble);
-                //telemetry.addData("Target Speed", tempDouble + " / " + Launcher.getVelocity());
+                telemetry.addData("Target Speed", tempDouble);
+                telemetry.addData("Target Speed", tempDouble + " / " + Launcher.getVelocity());
                 telemetry.addData("Times Run", timesRun);
                 telemetry.addData("Condition 1", condition1);
                 telemetry.addData("Condition 2", condition2);
@@ -345,7 +345,7 @@ public class BioPedroTeleop extends OpMode {
             telemetry.addData("Stopper up", stopperUp);
 
             telemetry.addLine("\nOther info:");
-            //telemetry.addData("VLauncher", Launcher.getVelocity());
+            telemetry.addData("VLauncher", Launcher.getVelocity());
             telemetry.addData("PStopper", Stopper.getPosition());
 
         } else {

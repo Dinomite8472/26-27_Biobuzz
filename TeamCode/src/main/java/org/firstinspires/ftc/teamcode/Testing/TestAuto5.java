@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.Testing;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+import org.firstinspires.ftc.teamcode.Functions;
 
 @TeleOp(name = "TestAuto5", group = "Testing")
 public class TestAuto5 extends LinearOpMode {
@@ -19,6 +22,16 @@ public class TestAuto5 extends LinearOpMode {
         double arm_SpeedLeft = 0.5;
         double arm_SpeedRight = 0.3;
         double wheel_Speed = 1;
+
+        double current_speed = 0;
+        int tuningDivisor = 2;
+        double tuning = 0;
+        boolean motorReversed = false;
+        boolean runMotor = false;
+
+        int motorMax = 1;
+        int motorMin = -1;
+        int tuningMax = 64;
 
         double Servo_Stop;
         double Servo_Intake;
@@ -97,16 +110,35 @@ public class TestAuto5 extends LinearOpMode {
                 // Used for Mecanum wheel movement
                 //
 
-                WeeeMotor.setPower(verticalGp1_right);
+                if(gamepad1.xWasPressed()) {
+                    runMotor = !runMotor;
+                }
 
-                if (gamepad1.x) {
-                    WeeeMotor.setPower(0);
-                } else if (gamepad1.y) {
-                    WeeeMotor.setPower(0.25);
-                } else if (gamepad1.b) {
-                    WeeeMotor.setPower(0.5);
-                } else if (gamepad1.a) {
-                    WeeeMotor.setPower(0.75);
+                if(gamepad1.aWasPressed()) {
+                    motorReversed = !motorReversed;
+                    if(motorReversed) {
+                        WeeeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+                    } else {
+                        WeeeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+                    }
+                }
+
+                if (gamepad1.dpadLeftWasPressed()) {
+                    tuningDivisor = Functions.clampInt(tuningDivisor*2, tuningMax, 2);
+                }
+
+                if (gamepad1.dpadRightWasPressed()) {
+                    tuningDivisor = Functions.clampInt(tuningDivisor/2, tuningMax, 2);
+                }
+
+                if(runMotor) {
+                    if (gamepad1.dpadUpWasPressed()) {
+                        current_speed = Functions.clamp(current_speed + 1.0 / tuningDivisor, motorMax, motorMin);
+                    }
+
+                    if (gamepad1.dpadDownWasPressed()) {
+                        current_speed = Functions.clamp(current_speed - 1.0 / tuningDivisor, motorMax, motorMin);
+                    }
                 }
 
                 if (debugInfo) {

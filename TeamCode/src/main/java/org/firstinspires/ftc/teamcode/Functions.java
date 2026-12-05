@@ -1448,4 +1448,28 @@ public class Functions {
                 return -1;
         }
     }
+
+    public static double clamp(double value, double max, double min){
+        return Math.max(min, Math.min(max, value));
+    }
+
+    public static int clampInt(int value, int max, int min){
+        return Math.max(min, Math.min(max, value));
+    }
+
+    public static double normalizeAngle(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
+    }
+
+    public static double angleDifference(double target, double current) {
+        return normalizeAngle(target - current);
+    }
+
+    public static double servoDegToRotation180(double deg) {
+        return Math.sin(Math.toRadians(deg));
+    }
+
+    public static double servoRadToRotation180(double rad) {
+        return Math.sin(rad);
+    }
 }
