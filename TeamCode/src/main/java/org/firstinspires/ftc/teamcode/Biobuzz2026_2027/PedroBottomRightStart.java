@@ -24,7 +24,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 
         // start1 to park path
         private Path start1ToPark(){
-            return line(start1Pose, parkPoseTop).linear(start1Pose, parkPoseTop);
+            return line(start1Pose, parkPoseBtm).linear(start1Pose, parkPoseBtm);
         }
 
         // routine that will execute the path(s)

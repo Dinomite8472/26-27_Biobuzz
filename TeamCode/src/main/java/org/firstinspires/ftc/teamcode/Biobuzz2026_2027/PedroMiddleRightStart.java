@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
         // start2 to park path
         private Path start2ToPark(){
-            return line(start2Pose, parkPoseBtm).linear(start2Pose, parkPoseBtm);
+            return line(start2Pose, parkPoseTop).linear(start2Pose, parkPoseTop);
         }
         // routine that will execute the path(s)
         private Command autoRoutine(){

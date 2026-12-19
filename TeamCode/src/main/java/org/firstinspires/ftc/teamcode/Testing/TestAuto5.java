@@ -3,14 +3,16 @@ package org.firstinspires.ftc.teamcode.Testing;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Functions;
 
 @TeleOp(name = "TestAuto5", group = "Testing")
 public class TestAuto5 extends LinearOpMode {
 
-    private DcMotor WeeeMotor;
+    private DcMotorEx WeeeMotor;
     /**
      * This function is executed when this OpMode is selected from the Driver Station.
      */
@@ -51,7 +53,7 @@ public class TestAuto5 extends LinearOpMode {
         boolean debugInfo = true;
 
 
-        WeeeMotor = hardwareMap.get(DcMotor.class, "WeeeMotor");
+        WeeeMotor = hardwareMap.get(DcMotorEx.class, "Launcher");
 
         waitForStart();
         if (opModeIsActive()) {
@@ -131,19 +133,32 @@ public class TestAuto5 extends LinearOpMode {
                     tuningDivisor = Functions.clampInt(tuningDivisor/2, tuningMax, 2);
                 }
 
-                if(runMotor) {
-                    if (gamepad1.dpadUpWasPressed()) {
-                        current_speed = Functions.clamp(current_speed + 1.0 / tuningDivisor, motorMax, motorMin);
-                    }
+                if (gamepad1.dpadUpWasPressed()) {
+                    current_speed = Functions.clamp(current_speed + 1.0 / tuningDivisor, motorMax, motorMin);
+                }
 
-                    if (gamepad1.dpadDownWasPressed()) {
-                        current_speed = Functions.clamp(current_speed - 1.0 / tuningDivisor, motorMax, motorMin);
-                    }
+                if (gamepad1.dpadDownWasPressed()) {
+                    current_speed = Functions.clamp(current_speed - 1.0 / tuningDivisor, motorMax, motorMin);
+                }
+
+                if(runMotor) {
+                    WeeeMotor.setPower(current_speed);
+                } else {
+                    WeeeMotor.setPower(0);
                 }
 
                 if (debugInfo) {
-                    telemetry.addLine("Wheels:");
-                    telemetry.addData("WheelMotor", WeeeMotor.getPower());
+                    telemetry.addLine("Tuning info:");
+                    telemetry.addData("Motor running? [x]", runMotor);
+                    telemetry.addData("Motor reversed? [a]", motorReversed);
+                    telemetry.addData("Current speed [U/D]", current_speed);
+                    telemetry.addData("Current tuning [L/R]", "{+/-} 1/" + tuningDivisor + ", ({+/-} " + tuningDivisor + ")");
+
+
+                    telemetry.addLine("\nWheels:");
+                    telemetry.addData("WheelMotor Power", WeeeMotor.getPower());
+                    telemetry.addData("Velocity", WeeeMotor.getVelocity());
+                    telemetry.addData("Velocity Deg", WeeeMotor.getVelocity(AngleUnit.DEGREES));
 
 
                     telemetry.addLine("\nGamePad1:");

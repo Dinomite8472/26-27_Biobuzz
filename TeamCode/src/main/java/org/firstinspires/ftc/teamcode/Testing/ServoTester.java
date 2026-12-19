@@ -101,6 +101,7 @@ public class ServoTester extends LinearOpMode {
                 //
                 // Used for wheel movement
                 //
+
                 horizontalGp2_left = -gamepad2.left_stick_x;
                 //
                 // Used for wheel movement

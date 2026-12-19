@@ -6,19 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Normal;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Up;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.defIntake;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.defLauncher;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate1;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate2Left;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate4;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.launchPoseTop;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.parkPoseBtm;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.shimForward;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.start3Pose;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.tLaunchDelay;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.tStopperUp;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -35,7 +23,7 @@ import com.qualcomm.robotcore.hardware.ServoController;
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "PedroTopMiddleStart (left)")
+@Autonomous(name = "PedroLaunchTop (left)")
     public class PedroTopMiddleStartLeft extends OpMode { //  aka Example Auto
         private Follower follower;
         private final PoseFactory p = PoseFactory.degrees();
@@ -81,10 +69,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
             return line(intermediate4,parkPoseBtm).linear(intermediate4,parkPoseBtm);
         }*/
         private Path shimmyForward(){
-            return line(launchPoseTop, shimForward).constant(launchPoseTop);
+            return line(launchPoseTop, shimForwardTop).constant(launchPoseTop);
         }
         private Path shimmyBackward(){
-            return line(shimForward, launchPoseTop).constant(launchPoseTop);
+            return line(shimForwardTop, launchPoseTop).constant(launchPoseTop);
         }
         // routine that will execute the path(s)
         private Command autoRoutine(){
@@ -100,6 +88,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                     follow(follower,shimmyForward()),
                     DDDDDstageUp,
                     waitMs(400),
+                    follow(follower,shimmyBackward()),
+                    follow(follower,shimmyForward()),
+                    follow(follower,shimmyBackward()),
+                    follow(follower,shimmyForward()),
                     follow(follower,shimmyBackward()),
                     DDDDDstageUp,
                     waitMs(300),

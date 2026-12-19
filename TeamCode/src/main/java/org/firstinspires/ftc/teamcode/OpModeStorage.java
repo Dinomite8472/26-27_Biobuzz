@@ -7,16 +7,22 @@ import com.pedropathing.math.Pose;
 public class OpModeStorage {
     public static Pose autonomousEndPose;
 
-    public static final double defLauncher = 0.7187 ;//0.2812;
-    public static final double defIntake = 1;
+    // Why do we put our speed and time constants in the opMode class and
+    //not the constants class? Who knows! - Patrick Adams 12/5/2026
 
-    public static final double StopperServo_Normal = 0.55;
-    public static final double StopperServo_Up = 0.45;
+    public static final double defLauncher = 0.7187 ; // Power
+    public static final double defIntake = 1; // Power
 
-    public static final int tLaunchDelay = 1500;
+    public static final double StopperServo_Normal = 0.425; // Position
+    public static final double StopperServo_Up = 0.35; // Position
 
-    public static double speedToVelocity(double speed) {
-        return Math.round(2369.63*speed - 10.26);
+    public static final double ScooperServo_Down = 0.425; // Position
+    public static final double ScooperServo_Up = 0.35; // Position
+
+    public static final int tLaunchDelay = 1500; // ms
+
+    public static double speedToVelocity(double targetPower) {
+        return Math.round(2369.63*targetPower - 10.26); // Motor Encoder velocity
     }
 
     /*
@@ -36,7 +42,7 @@ public class OpModeStorage {
         Best fit: ~y = 0.000422007x + 0.004329, so x = 2369.63(y)−10.26
      */
 
-    public static final int tStopperUp = 230;
+    public static final int tStopperUp = 2500; // ms
 
     public static final PoseFactory p = PoseFactory.degrees();
     // Park Pose
@@ -48,20 +54,29 @@ public class OpModeStorage {
     // start1 to park poses
     public static final Pose start1Pose = p.of(132, 9, 90);
     //start2 to park poses
-    public static final Pose start2Pose = p.of(134.7,78.2,89.7);
+    public static final Pose start2Pose = p.of(134.7,78.2,90);
     //start3 to park poses
-    public static final Pose start3Pose = p.of(83,135.5,270);
+    public static final Pose start3Pose = p.of(79.6,135.5,270);
+
+    public static final Pose start4Pose = p.of(79.6,9,90);
 
 
     public static final Pose launchPoseTop = p.of(83,127.5,270);
 
-    public static final Pose shimForward = p.of(85,123.5,270);
+    public static final Pose launchPoseBottom = p.of(83,17,90);
+
+    public static final Pose shimForwardTop = p.of(85,126.5,270);
+
+    public static final Pose shimForwardBtm = p.of(85,18,90);
 
 
     public static final Pose intermediate1 = p.of(118,117,0);
     public static final Pose intermediate2Left = p.of(118,22,270);
     public static final Pose intermediate2Right = p.of(118,47.5,270);
     public static final Pose intermediate4 = p.of(127,72,180);
+
+    public static final Pose intermediate5 = p.of(107, 28, 180);
+    public static final Pose intermediate6 = p.of(107, 50, 180);
 
 
 }
