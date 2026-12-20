@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
-public class TurretConstants {
+public final class TurretConstants {
 
+    private TurretConstants() {}
+
+    // Goal coordinates: Pedro field coordinates, inches.
     public static final double GOAL_LEFT_X = 84.2;
     public static final double GOAL_LEFT_Y = 54.6;
 
@@ -11,52 +14,60 @@ public class TurretConstants {
     public static final double GOAL_HEIGHT = 60.5;
     public static final double BALL_EXIT_HEIGHT = 10.008;
 
+    // Robot-relative geometry, inches.
+    // User convention: +X = left, +Y = forward.
     public static final double TURRET_PIVOT_BACK = 4.25197;
     public static final double TURRET_EXIT_OFFSET = 0.29848;
 
+    // Fixed measured launch angle.
     public static final double LAUNCH_ANGLE =
             Math.toRadians(62.054);
 
     public static final double GRAVITY = 386.09;
 
-    public static double TURRET_MIN_ANGLE = -170.0;
-    public static double TURRET_MAX_ANGLE = 225.0;
+    // Turret limits, clockwise-positive relative to robot forward.
+    public static double TURRET_MIN_ANGLE = -90;//-170.0;
+    public static double TURRET_MAX_ANGLE = 90;//225.0;
 
-    // Tune these using actual shooting tests.
-    public static double FLYWHEEL_MIN_TPS = 0;
-    public static double FLYWHEEL_MAX_TPS = 2800;
-
-    // Update after verifying the encoder's actual SDK counts/revolution.
-    public static double FLYWHEEL_TICKS_PER_REV = 0;
-
-
-    /*
-    // Turret movement old
-    // Constants for goBILDA 312 RPM (537.7 PPR) driving 64T -> 176T
-    static final double MOTOR_TICKS_PER_REV = 537.7;
-    static final double GEAR_RATIO = 64.0 / 176.0; // Driver / Driven
-    static final double DEGREES_PER_TICK = (360.0 / MOTOR_TICKS_PER_REV) * GEAR_RATIO; // ~0.24346
-
-
-     */
-
-    // Turret motor: goBILDA 5203, 19.2:1
+    // 5203 19.2:1 motor.
     public static final double MOTOR_TICKS_PER_OUTPUT_REV = 537.7;
 
-    // External gearing: motor gear drives turret gear
+    // External gears: 64T motor gear -> 176T turret gear.
     public static final double DRIVER_GEAR_TEETH = 64.0;
     public static final double DRIVEN_GEAR_TEETH = 176.0;
 
-    public static final double GEAR_RATIO =
-            DRIVER_GEAR_TEETH / DRIVEN_GEAR_TEETH;
-
-    // Turret output rotation per encoder tick
-    public static final double DEGREES_PER_TICK =
-            (360.0 / MOTOR_TICKS_PER_OUTPUT_REV) * GEAR_RATIO;
-
-    // Turret encoder ticks per complete revolution
     public static final double TURRET_TICKS_PER_REV =
-            360.0 / DEGREES_PER_TICK;
+            MOTOR_TICKS_PER_OUTPUT_REV
+                    * DRIVEN_GEAR_TEETH / DRIVER_GEAR_TEETH;
+
+    public static final double DEGREES_PER_TICK =
+            360.0 / TURRET_TICKS_PER_REV;
+
+    // Change to -1 if the turret encoder counts in the opposite direction.
+    public static final double TURRET_ENCODER_SIGN = 1.0;
+
+    // Conservative initial turret movement power.
+    public static final double TURRET_POWER = 0.25;
+
+    // Aim tolerance.
+    public static final double TURRET_TOLERANCE_DEG = 2.0;
+
+    // Numerical ballistic solver.
+    public static final double MIN_FLIGHT_TIME = 0.05;
+    public static final double MAX_FLIGHT_TIME = 3.0;
+    public static final int SOLVER_STEPS = 500;
+    public static final int SOLVER_ITERATIONS = 35;
+
+    // Flywheel motor: 5203 1:1, 6000 RPM version.
+    // Verify the encoder count convention with the FTC SDK.
+    public static final double FLYWHEEL_TICKS_PER_REV = 28.0;
+
+    // IMPORTANT: Calibrate this from actual shots before enabling.
+    // Zero intentionally prevents the flywheel from running by accident.
+    public static double FLYWHEEL_TARGET_TICKS_PER_SECOND = 0.0;
+
+    public static double FLYWHEEL_TOLERANCE_TPS = 50.0;
+
+    // Voltage warning threshold, not an automatic shutdown threshold.
+    public static final double LOW_BATTERY_WARNING_VOLTS = 11.0;
 }
-
-

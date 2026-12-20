@@ -1472,4 +1472,63 @@ public class Functions {
     public static double servoRadToRotation180(double rad) {
         return Math.sin(rad);
     }
+
+    public static double lightColorToPosition(String color) {
+        String temp = color.toLowerCase();
+
+        switch (temp) {
+            case "black":
+                return 0;
+            case "red":
+                return 0.279;
+            case "orange":
+                return 0.333;
+            case "yellow":
+                return 0.388;
+            case "sage":
+                return 0.444;
+            case "green":
+                return 0.5;
+            case "azure":
+                return 0.555;
+            case "blue":
+                return 0.611;
+            case "indigo":
+                return 0.666;
+            case "violet":
+                return 0.722;
+            case "white":
+                return 1;
+        }
+        return 0;
+    }
+
+    public static double lightColorToPosition(int color) {
+        switch (color) {
+            case 0:
+                return 0;
+            case 1:
+                return 0.279;
+            case 2:
+                return 0.333;
+            case 3:
+                return 0.388;
+            case 4:
+                return 0.444;
+            case 5:
+                return 0.5;
+            case 6:
+                return 0.555;
+            case 7:
+                return 0.611;
+            case 8:
+                return 0.666;
+            case 9:
+                return 0.722;
+            case 10:
+                return 1;
+        }
+        return 0;
+    }
+
 }

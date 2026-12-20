@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.opMode;
 import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
+import org.firstinspires.ftc.teamcode.AutoTurret;
+import org.firstinspires.ftc.teamcode.FlywheelController;
+import org.firstinspires.ftc.teamcode.TurretConstants;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -16,11 +19,17 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
 import org.firstinspires.ftc.teamcode.OpModeStorage;
+import org.firstinspires.ftc.teamcode.TurretPositionStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "(*New Bot*) Bio-Pedro Teleop")
 public class BioPedroTurretTeleop extends OpMode {
     private Follower follower;
+
+    private AutoTurret autoTurret;
+    private FlywheelController flywheelController;
+
+    private boolean turretZeroConfirmed = false;
 
     Pose startPose;
 
@@ -60,17 +69,23 @@ public class BioPedroTurretTeleop extends OpMode {
 
 
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
-        ExpansionHub_ServoController = hardwareMap.get(ServoController.class, "Expansion Hub");
+        //ExpansionHub_ServoController = hardwareMap.get(ServoController.class, "Expansion Hub");
 
         Launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         TurretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         ControlHub_ServoController.pwmDisable();
-        ExpansionHub_ServoController.pwmDisable();
+        //ExpansionHub_ServoController.pwmDisable();
 
         Intake.setDirection(DcMotorSimple.Direction.REVERSE);
         Outtake.setDirection(DcMotorSimple.Direction.REVERSE);
         Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
+        TurretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
+
+        // Create the shooter controllers.
+        autoTurret = new AutoTurret(TurretMotor);
+        flywheelController = new FlywheelController(Launcher, hardwareMap);
     }
     public void init_loop() { // only so I can use gamepad during initialization :p
         if(startPose == null) {
@@ -115,10 +130,31 @@ public class BioPedroTurretTeleop extends OpMode {
 
                 // is this efficient? Nope! Does it work? Heck yeah! - pa173178
 
+
+                if (TurretPositionStorage.hasValidPosition()) {
+
+                    telemetry.addLine("Previous turret position:");
+
+                    telemetry.addData(
+                            "Last Known Angle",
+                            "%.2f degrees",
+                            TurretPositionStorage.getLastKnownAngle()
+                    );
+
+                    telemetry.addData(
+                            "Last Known Encoder Ticks",
+                            TurretPositionStorage.getLastKnownTicks()
+                    );
+                }
+
                 telemetry.addLine("\n***You may now safely start opmode***");
 
                 telemetry.update();
             }
+
+
+            autoTurret.confirmZero();
+            turretZeroConfirmed = true;
         }
     }
 
@@ -178,9 +214,20 @@ public class BioPedroTurretTeleop extends OpMode {
 
          */
 
-        if (gamepad1.bWasPressed()) {
-            doIntake = !doIntake;
+        // Select shooting goal.
+        if (gamepad2.dpadLeftWasPressed()) {
+            autoTurret.selectGoal(AutoTurret.Goal.LEFT);
         }
+
+        if (gamepad2.dpadRightWasPressed()) {
+            autoTurret.selectGoal(AutoTurret.Goal.RIGHT);
+        }
+
+        // Flywheel toggle.
+        if (gamepad2.yWasPressed()) {
+            flywheelController.toggle();
+        }
+
 
         if (gamepad1.xWasPressed()) {
             gamepad2.rumble(1000);
@@ -211,9 +258,9 @@ public class BioPedroTurretTeleop extends OpMode {
 
 
         if (doLauncher) {
-            Launcher.setPower(intake_Speed);
+
         } else {
-            Launcher.setPower(0);
+
         }
 
         if (doIntake) {
@@ -228,7 +275,23 @@ public class BioPedroTurretTeleop extends OpMode {
             Scooper.setPosition(ScooperServo_Down);
         }
 
+
         follower.update();
+
+        // Aim independently of flywheel state.
+        autoTurret.update(follower);
+
+        if (autoTurret.isZeroConfirmed()) {
+            TurretPositionStorage.save(
+                    autoTurret.getCurrentAngle(),
+                    autoTurret.getCurrentTicks(),
+                    true
+            );
+        }
+
+        // Run or stop the flywheel independently.
+        flywheelController.update();
+
         Pose robotPose = follower.pose(); // returns a Pose object
 
         telemetry.addLine("Robot Position:");
@@ -252,14 +315,53 @@ public class BioPedroTurretTeleop extends OpMode {
         telemetry.addData("Intaking", doIntake);
         telemetry.addData("Scooper up", scooperUp);
 
+        telemetry.addLine("\n--- TURRET ---");
+
+        telemetry.addData("Selected Goal", autoTurret.getSelectedGoal());
+        telemetry.addData("Aimed", autoTurret.isAimed());
+        telemetry.addData("Current Turret Angle", "%.2f", autoTurret.getCurrentAngle());
+        telemetry.addData("Target Turret Angle", "%.2f", autoTurret.getTargetAngle());
+        telemetry.addData("Aim Error", "%.2f", autoTurret.getAimError());
+        telemetry.addData("Valid Shot Solution", autoTurret.hasValidSolution());
+        telemetry.addData("Estimated Flight Time", "%.3f", autoTurret.getFlightTime());
+
+        telemetry.addLine("\n--- FLYWHEEL ---");
+
+        telemetry.addData("Flywheel Enabled", flywheelController.isEnabled());
+        telemetry.addData("Flywheel Velocity", "%.1f", flywheelController.getCurrentVelocity());
+        telemetry.addData("Flywheel Target", "%.1f", flywheelController.getTargetVelocity());
+        telemetry.addData("Flywheel Target Configured", TurretConstants.FLYWHEEL_TARGET_TICKS_PER_SECOND > 0);
+        telemetry.addData("Flywheel Ready", flywheelController.isAtSpeed());
+        telemetry.addData("Battery Voltage", "%.2f V", flywheelController.getCurrentVoltage());
+        telemetry.addData("Minimum Voltage", "%.2f V", flywheelController.getMinimumVoltage());
+        telemetry.addData("Low Battery Warning", flywheelController.isLowVoltage());
+
         telemetry.addLine("\nOther info:");
         //telemetry.addData("VLauncher", Launcher.getVelocity());
         telemetry.addData("PScoop", Scooper.getPosition());
 
         telemetry.update();
     }
-
+    @Override
     public void stop() {
-        OpModeStorage.autonomousEndPose = follower.pose(); //saves last position in that file
+        if (autoTurret != null
+                && autoTurret.isZeroConfirmed()) {
+
+            TurretPositionStorage.save(
+                    autoTurret.getCurrentAngle(),
+                    autoTurret.getCurrentTicks(),
+                    true
+            );
+
+            TurretMotor.setPower(0);
+        }
+
+        if (flywheelController != null) {
+            flywheelController.stop();
+        }
+
+        if (follower != null) {
+            OpModeStorage.autonomousEndPose = follower.pose();
+        }
     }
 }
