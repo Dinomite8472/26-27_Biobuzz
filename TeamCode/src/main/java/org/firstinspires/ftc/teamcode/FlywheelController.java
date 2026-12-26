@@ -12,6 +12,8 @@ public class FlywheelController {
 
     private boolean enabled = false;
 
+    private double targetVelocity = 0.0;
+
     private double currentVoltage = 0;
     private double minimumVoltage = Double.POSITIVE_INFINITY;
 
@@ -49,15 +51,12 @@ public class FlywheelController {
 
         updateVoltage();
 
-        if (!enabled
-                || TurretConstants.FLYWHEEL_TARGET_TICKS_PER_SECOND <= 0) {
+        if (!enabled || targetVelocity <= 0) {
             motor.setVelocity(0);
             return;
         }
 
-        motor.setVelocity(
-                TurretConstants.FLYWHEEL_TARGET_TICKS_PER_SECOND
-        );
+        motor.setVelocity(targetVelocity);
     }
 
     private void updateVoltage() {
@@ -86,7 +85,7 @@ public class FlywheelController {
     }
 
     public double getTargetVelocity() {
-        return TurretConstants.FLYWHEEL_TARGET_TICKS_PER_SECOND;
+        return targetVelocity;
     }
 
     public boolean isAtSpeed() {
@@ -116,5 +115,9 @@ public class FlywheelController {
         enabled = false;
         motor.setVelocity(0);
         motor.setPower(0);
+    }
+
+    public void setTargetVelocity(double ticksPerSecond) {
+        targetVelocity = Math.max(0.0, ticksPerSecond);
     }
 }

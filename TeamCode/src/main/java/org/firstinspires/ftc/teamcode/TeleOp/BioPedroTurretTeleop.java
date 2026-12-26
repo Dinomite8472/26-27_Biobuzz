@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.opM
 import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
 import org.firstinspires.ftc.teamcode.AutoTurret;
 import org.firstinspires.ftc.teamcode.FlywheelController;
+import org.firstinspires.ftc.teamcode.Functions;
 import org.firstinspires.ftc.teamcode.TurretConstants;
 
 import com.pedropathing.follower.Follower;
@@ -15,12 +16,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Light;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
 import org.firstinspires.ftc.teamcode.OpModeStorage;
-import org.firstinspires.ftc.teamcode.TurretPositionStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+import static org.firstinspires.ftc.teamcode.Functions.*;
 
 @TeleOp(name = "(*New Bot*) Bio-Pedro Teleop")
 public class BioPedroTurretTeleop extends OpMode {
@@ -41,12 +44,26 @@ public class BioPedroTurretTeleop extends OpMode {
     DcMotorEx TurretMotor;
 
     Servo Scooper;
+    Servo Light1;
+
+    // Red = Something wrong / no pose
+    // Orange =
+    // Yellow = No Valid Shot
+    // Green = safe to start
+    // Blue = Turret running & valid shot
+    // Indigo = Valid shot
+    // Violet = Changing shot
+    // White = running light
 
     ServoController ControlHub_ServoController;
     ServoController ExpansionHub_ServoController;
 
     double wheel_Speed = 0.75;
     double intake_Speed = defIntake;
+
+    int speedMode = 0;
+    int ModeMax = 6;
+    int ModeMin = 0;
 
     boolean doIntake = false;
     boolean doOuttake = false; // Launch the balls into the launcher
@@ -65,6 +82,7 @@ public class BioPedroTurretTeleop extends OpMode {
         Outtake = hardwareMap.get(DcMotorEx .class, "Outtake");
         Launcher = hardwareMap.get(DcMotorEx .class, "Launcher");
         Scooper = hardwareMap.get(Servo.class, "Scooper");
+        Light1 = hardwareMap.get(Servo.class, "Light1");
         TurretMotor = hardwareMap.get(DcMotorEx.class, "TurretMotor");
 
 
@@ -86,6 +104,8 @@ public class BioPedroTurretTeleop extends OpMode {
         // Create the shooter controllers.
         autoTurret = new AutoTurret(TurretMotor);
         flywheelController = new FlywheelController(Launcher, hardwareMap);
+
+        Light1.setPosition(lightColorToPosition("White"));
     }
     public void init_loop() { // only so I can use gamepad during initialization :p
         if(startPose == null) {
@@ -119,6 +139,7 @@ public class BioPedroTurretTeleop extends OpMode {
                 if (scenario == 0) {
                     telemetry.addLine("*** No start pose selected!!! ***");
                     telemetry.update();
+                    Light1.setPosition(lightColorToPosition("Red"));
                     return;
                 } else if (scenario == 1) {
                     telemetry.addLine("Found saved auto pose, starting from: " + startPose.x() + ", " + startPose.y() + " @" + startPose.heading());
@@ -130,25 +151,9 @@ public class BioPedroTurretTeleop extends OpMode {
 
                 // is this efficient? Nope! Does it work? Heck yeah! - pa173178
 
-
-                if (TurretPositionStorage.hasValidPosition()) {
-
-                    telemetry.addLine("Previous turret position:");
-
-                    telemetry.addData(
-                            "Last Known Angle",
-                            "%.2f degrees",
-                            TurretPositionStorage.getLastKnownAngle()
-                    );
-
-                    telemetry.addData(
-                            "Last Known Encoder Ticks",
-                            TurretPositionStorage.getLastKnownTicks()
-                    );
-                }
-
                 telemetry.addLine("\n***You may now safely start opmode***");
 
+                Light1.setPosition(lightColorToPosition("Green"));
                 telemetry.update();
             }
 
@@ -256,6 +261,13 @@ public class BioPedroTurretTeleop extends OpMode {
             }
         }
 
+        if(gamepad2.rightBumperWasPressed()) {
+            speedMode = Functions.clampInt(speedMode+1, ModeMax, ModeMin);
+        }
+        if(gamepad2.leftBumperWasPressed()) {
+            speedMode = Functions.clampInt(speedMode-1, ModeMax, ModeMin);
+        }
+
 
         if (doLauncher) {
 
@@ -278,19 +290,75 @@ public class BioPedroTurretTeleop extends OpMode {
 
         follower.update();
 
-        // Aim independently of flywheel state.
         autoTurret.update(follower);
 
-        if (autoTurret.isZeroConfirmed()) {
-            TurretPositionStorage.save(
-                    autoTurret.getCurrentAngle(),
-                    autoTurret.getCurrentTicks(),
-                    true
-            );
+        /*
+// Calculate the flywheel target from the turret's shot solution.
+        if (autoTurret.hasValidSolution()) {
+
+            // AutoTurret returns inches per second.
+            double requiredSpeedInches =
+                    autoTurret.getRequiredBallSpeed();
+
+            // Convert inches per second to meters per second.
+            double requiredSpeedMeters =
+                    requiredSpeedInches / 39.37007874;
+
+            // Find the required flywheel RPM.
+            double targetRPM =
+                    TurretConstants.ballVelocityToFlywheelRPM(
+                            requiredSpeedMeters
+                    );
+
+            if (Double.isFinite(targetRPM)) {
+
+                double targetTicksPerSecond =
+                        TurretConstants.flywheelRpmToTicksPerSecond(targetRPM);
+
+                flywheelController.setTargetVelocity(targetTicksPerSecond);
+
+            } else {
+                // Outside our experimentally calibrated range.
+                flywheelController.setTargetVelocity(0);
+            }
+
+        } else {
+            flywheelController.setTargetVelocity(0);
         }
 
-        // Run or stop the flywheel independently.
+         */
+
+        // TEMPORARY FLYWHEEL TEST: fixed 2000 RPM
+        flywheelController.setTargetVelocity(
+                TurretConstants.flywheelRpmToTicksPerSecond(modeGet(speedMode))
+        );
+
         flywheelController.update();
+
+        flywheelController.update();
+
+        if(autoTurret.hasValidSolution()) {
+            if(flywheelController.isEnabled()) {
+                if(flywheelController.isAtSpeed()){
+                    Light1.setPosition(lightColorToPosition("Blue"));
+                } else {
+                    Light1.setPosition(lightColorToPosition("Violet"));
+                }
+            } else {
+                Light1.setPosition(lightColorToPosition("Indigo"));
+            }
+        } else {
+            Light1.setPosition(lightColorToPosition("Yellow"));
+        }
+
+        // Red = Something wrong / no pose
+        // Orange =
+        // Yellow = No Valid Shot
+        // Green = safe to start
+        // Blue = Turret running & valid shot
+        // Indigo = Valid shot
+        // Violet = Charging shot
+        // White = running light
 
         Pose robotPose = follower.pose(); // returns a Pose object
 
@@ -328,10 +396,13 @@ public class BioPedroTurretTeleop extends OpMode {
         telemetry.addLine("\n--- FLYWHEEL ---");
 
         telemetry.addData("Flywheel Enabled", flywheelController.isEnabled());
-        telemetry.addData("Flywheel Velocity", "%.1f", flywheelController.getCurrentVelocity());
-        telemetry.addData("Flywheel Target", "%.1f", flywheelController.getTargetVelocity());
-        telemetry.addData("Flywheel Target Configured", TurretConstants.FLYWHEEL_TARGET_TICKS_PER_SECOND > 0);
+        telemetry.addData("Valid Shot Solution", autoTurret.hasValidSolution());
         telemetry.addData("Flywheel Ready", flywheelController.isAtSpeed());
+        telemetry.addData("Flywheel Ready", flywheelController.isAtSpeed());
+        telemetry.addData("Flywheel Target RPM", TurretConstants.flywheelTicksPerSecondToRpm(flywheelController.getTargetVelocity()));
+        telemetry.addData("Flywheel Actual RPM", TurretConstants.flywheelTicksPerSecondToRpm(flywheelController.getCurrentVelocity()));
+        telemetry.addData("Flywheel Velocity Ticks", "%.1f", flywheelController.getCurrentVelocity());
+        telemetry.addData("Flywheel Target Ticks", "%.1f", flywheelController.getTargetVelocity());
         telemetry.addData("Battery Voltage", "%.2f V", flywheelController.getCurrentVoltage());
         telemetry.addData("Minimum Voltage", "%.2f V", flywheelController.getMinimumVoltage());
         telemetry.addData("Low Battery Warning", flywheelController.isLowVoltage());
@@ -344,15 +415,7 @@ public class BioPedroTurretTeleop extends OpMode {
     }
     @Override
     public void stop() {
-        if (autoTurret != null
-                && autoTurret.isZeroConfirmed()) {
-
-            TurretPositionStorage.save(
-                    autoTurret.getCurrentAngle(),
-                    autoTurret.getCurrentTicks(),
-                    true
-            );
-
+        if (autoTurret != null) {
             TurretMotor.setPower(0);
         }
 
@@ -363,5 +426,25 @@ public class BioPedroTurretTeleop extends OpMode {
         if (follower != null) {
             OpModeStorage.autonomousEndPose = follower.pose();
         }
+    }
+
+    public int modeGet(int n){
+        switch (n) {
+            case 0:
+                return 3000;
+            case 1:
+                return 3250;
+            case 2:
+                return 3500;
+            case 3:
+                return 3750;
+            case 4:
+                return 4000;
+            case 5:
+                return 4250;
+            case 6:
+                return 4500;
+        }
+        return 0;
     }
 }

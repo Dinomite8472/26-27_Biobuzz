@@ -11,7 +11,7 @@ public final class TurretConstants {
     public static final double GOAL_RIGHT_X = 84.2;
     public static final double GOAL_RIGHT_Y = 86.0;
 
-    public static final double GOAL_HEIGHT = 60.5;
+    public static final double GOAL_HEIGHT = 60;
     public static final double BALL_EXIT_HEIGHT = 10.008;
 
     // Robot-relative geometry, inches.
@@ -47,7 +47,7 @@ public final class TurretConstants {
     public static final double TURRET_ENCODER_SIGN = 1.0;
 
     // Conservative initial turret movement power.
-    public static final double TURRET_POWER = 0.25;
+    public static final double TURRET_POWER = 0.4;
 
     // Aim tolerance.
     public static final double TURRET_TOLERANCE_DEG = 2.0;
@@ -64,10 +64,55 @@ public final class TurretConstants {
 
     // IMPORTANT: Calibrate this from actual shots before enabling.
     // Zero intentionally prevents the flywheel from running by accident.
-    public static double FLYWHEEL_TARGET_TICKS_PER_SECOND = 0.0;
+    public static double FLYWHEEL_TARGET_TICKS_PER_SECOND = flywheelRpmToTicksPerSecond(2000);
+
+    public static double flywheelRpmToTicksPerSecond(double rpm) {
+        return rpm * FLYWHEEL_TICKS_PER_REV / 60.0;
+    }
+
+    public static double flywheelTicksPerSecondToRpm(double ticksPerSecond) {
+        return ticksPerSecond * 60.0 / FLYWHEEL_TICKS_PER_REV;
+    }
 
     public static double FLYWHEEL_TOLERANCE_TPS = 50.0;
 
     // Voltage warning threshold, not an automatic shutdown threshold.
     public static final double LOW_BATTERY_WARNING_VOLTS = 11.0;
+
+    // Preliminary measured calibration data.
+    private static final double[] BALL_VELOCITIES = {
+            2.931,
+            3.523,
+            4.095
+    };
+
+    private static final double[] FLYWHEEL_RPMS = {
+            2000.0,
+            2500.0,
+            3000.0
+    };
+
+    // Returns NaN if the requested speed is outside our tested range.
+    public static double ballVelocityToFlywheelRPM(double velocityMetersPerSecond) {
+
+        if (velocityMetersPerSecond < BALL_VELOCITIES[0]
+                || velocityMetersPerSecond > BALL_VELOCITIES[2]) {
+            return Double.NaN;
+        }
+
+        for (int i = 0; i < BALL_VELOCITIES.length - 1; i++) {
+
+            if (velocityMetersPerSecond <= BALL_VELOCITIES[i + 1]) {
+
+                double fraction =
+                        (velocityMetersPerSecond - BALL_VELOCITIES[i])
+                                / (BALL_VELOCITIES[i + 1] - BALL_VELOCITIES[i]);
+
+                return FLYWHEEL_RPMS[i]
+                        + fraction * (FLYWHEEL_RPMS[i + 1] - FLYWHEEL_RPMS[i]);
+            }
+        }
+
+        return Double.NaN;
+    }
 }
