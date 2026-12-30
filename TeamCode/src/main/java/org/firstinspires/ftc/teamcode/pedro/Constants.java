@@ -49,6 +49,13 @@ public class Constants {
         //TODO 2: Verify these are the right direction using the drivetrainConfig tester
     });
 
+    //bl
+    //br
+    //fl
+    //fr
+
+    // pinpoint I2C Bus 1 Expansion hub
+
     @Tuner
     public static Procedure tests() {
         return new Tests(hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig), (hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig)), () -> new Foresight(Constants.foresightConfig));

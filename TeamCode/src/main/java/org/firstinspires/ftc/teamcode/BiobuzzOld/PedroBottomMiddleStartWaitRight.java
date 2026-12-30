@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Biobuzz2026_2027;
+package org.firstinspires.ftc.teamcode.BiobuzzOld;
 
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -6,20 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Normal;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Up;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.defIntake;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.defLauncher;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate5;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.intermediate6;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.launchPoseBottom;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.launchPoseTop;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.parkPoseBtm;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.shimForwardBtm;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.start3Pose;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.start4Pose;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.tLaunchDelay;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.tStopperUp;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -36,8 +23,8 @@ import com.qualcomm.robotcore.hardware.ServoController;
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "PedroLaunchBottom (Wait 10s & Left)")
-    public class PedroBottomMiddleStartWaitLeft extends OpMode { //  aka Example Auto
+@Autonomous(name = "PedroLaunchBottom (Wait 10s & Right)")
+    public class PedroBottomMiddleStartWaitRight extends OpMode { //  aka Example Auto
         private Follower follower;
         private final PoseFactory p = PoseFactory.degrees();
 
@@ -69,8 +56,14 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         private Path start4ToLaunch(){
             return line(start4Pose, launchPoseBottom).linear(start4Pose, launchPoseBottom);
         }
-        private Path launchToPark(){
-            return line(launchPoseBottom, parkPoseBtm).constant(parkPoseBtm);
+        private Path launchToInter5(){
+            return line(launchPoseBottom, intermediate5).linear(launchPoseBottom, intermediate5);
+        }
+        private Path inter5ToInter6(){
+            return line(intermediate5, intermediate6).linear(intermediate5, intermediate6);
+        }
+        private Path inter6ToPark(){
+            return line(intermediate6, parkPoseTop).constant(parkPoseTop);
         }
         private Path shimmyForward(){
             return line(launchPoseBottom, shimForwardBtm).constant(launchPoseBottom);
@@ -107,7 +100,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                     DDDDDstageUp,
                     resetCmd,
                     DDDDDstageUp,
-                    follow(follower,launchToPark())
+                    follow(follower,launchToInter5()),
+                    DDDDDstageUp,
+                    follow(follower,inter5ToInter6()),
+                    DDDDDstageUp,
+                    follow(follower,inter6ToPark())
             );
         }
         

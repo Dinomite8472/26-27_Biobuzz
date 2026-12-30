@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Biobuzz2026_2027;
+package org.firstinspires.ftc.teamcode.BiobuzzOld;
 
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -23,8 +23,8 @@ import com.qualcomm.robotcore.hardware.ServoController;
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "PedroLaunchBottom (Wait 10s & Right)")
-    public class PedroBottomMiddleStartWaitRight extends OpMode { //  aka Example Auto
+@Autonomous(name = "PedroLaunchTop (left)")
+    public class PedroTopMiddleStartLeft extends OpMode { //  aka Example Auto
         private Follower follower;
         private final PoseFactory p = PoseFactory.degrees();
 
@@ -53,30 +53,32 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         ServoController ExpansionHub_ServoController;
 
         // start3 to park paths
-        private Path start4ToLaunch(){
-            return line(start4Pose, launchPoseBottom).linear(start4Pose, launchPoseBottom);
+        private Path start3ToLaunch(){
+            return line(start3Pose, launchPoseTop).linear(start3Pose, launchPoseTop);
         }
-        private Path launchToInter5(){
-            return line(launchPoseBottom, intermediate5).linear(launchPoseBottom, intermediate5);
+        private Path LaunchToInter1(){
+            return line(launchPoseTop, intermediate1).linear(launchPoseTop, intermediate1);
         }
-        private Path inter5ToInter6(){
-            return line(intermediate5, intermediate6).linear(intermediate5, intermediate6);
+        private Path inter1ToInter2(){
+            return line(intermediate1, intermediate2Left).linear(intermediate1, intermediate2Left);
         }
-        private Path inter6ToPark(){
-            return line(intermediate6, parkPoseTop).constant(parkPoseTop);
+        private Path inter2ToPark() {
+            return line(intermediate2Left, parkPoseBtm).constant(parkPoseBtm);
         }
+        /*private Path inter4ToPark(){
+            return line(intermediate4,parkPoseBtm).linear(intermediate4,parkPoseBtm);
+        }*/
         private Path shimmyForward(){
-            return line(launchPoseBottom, shimForwardBtm).constant(launchPoseBottom);
+            return line(launchPoseTop, shimForwardTop).constant(launchPoseTop);
         }
         private Path shimmyBackward(){
-            return line(shimForwardBtm, launchPoseBottom).constant(launchPoseBottom);
+            return line(shimForwardTop, launchPoseTop).constant(launchPoseTop);
         }
         // routine that will execute the path(s)
         private Command autoRoutine(){
             return sequential(
-                    waitMs(8000),
                     DDDDDstageUp,
-                    follow(follower,start4ToLaunch()),
+                    follow(follower,start3ToLaunch()),
                     DDDDDstageUp,
                     intakeOn,
                     DDDDDstageUp,
@@ -100,11 +102,13 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                     DDDDDstageUp,
                     resetCmd,
                     DDDDDstageUp,
-                    follow(follower,launchToInter5()),
+                    follow(follower,LaunchToInter1()),
                     DDDDDstageUp,
-                    follow(follower,inter5ToInter6()),
+                    follow(follower,inter1ToInter2()),
                     DDDDDstageUp,
-                    follow(follower,inter6ToPark())
+                    follow(follower, inter2ToPark())
+
+
             );
         }
         

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Biobuzz2026_2027;
+package org.firstinspires.ftc.teamcode.BiobuzzOld;
 
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -6,7 +6,17 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.*;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Normal;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.StopperServo_Up;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.defIntake;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.defLauncher;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.launchPoseBottom;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.parkPoseBtm;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.shimForwardBtm;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.start3Pose;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.start4Pose;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.tLaunchDelay;
+import static org.firstinspires.ftc.teamcode.OpModeStorage.tStopperUp;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -23,8 +33,8 @@ import com.qualcomm.robotcore.hardware.ServoController;
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "PedroLaunchTop (left)")
-    public class PedroTopMiddleStartLeft extends OpMode { //  aka Example Auto
+@Autonomous(name = "PedroLaunchBottom (Wait 10s & Left)")
+    public class PedroBottomMiddleStartWaitLeft extends OpMode { //  aka Example Auto
         private Follower follower;
         private final PoseFactory p = PoseFactory.degrees();
 
@@ -53,32 +63,24 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         ServoController ExpansionHub_ServoController;
 
         // start3 to park paths
-        private Path start3ToLaunch(){
-            return line(start3Pose, launchPoseTop).linear(start3Pose, launchPoseTop);
+        private Path start4ToLaunch(){
+            return line(start4Pose, launchPoseBottom).linear(start4Pose, launchPoseBottom);
         }
-        private Path LaunchToInter1(){
-            return line(launchPoseTop, intermediate1).linear(launchPoseTop, intermediate1);
+        private Path launchToPark(){
+            return line(launchPoseBottom, parkPoseBtm).constant(parkPoseBtm);
         }
-        private Path inter1ToInter2(){
-            return line(intermediate1, intermediate2Left).linear(intermediate1, intermediate2Left);
-        }
-        private Path inter2ToPark() {
-            return line(intermediate2Left, parkPoseBtm).constant(parkPoseBtm);
-        }
-        /*private Path inter4ToPark(){
-            return line(intermediate4,parkPoseBtm).linear(intermediate4,parkPoseBtm);
-        }*/
         private Path shimmyForward(){
-            return line(launchPoseTop, shimForwardTop).constant(launchPoseTop);
+            return line(launchPoseBottom, shimForwardBtm).constant(launchPoseBottom);
         }
         private Path shimmyBackward(){
-            return line(shimForwardTop, launchPoseTop).constant(launchPoseTop);
+            return line(shimForwardBtm, launchPoseBottom).constant(launchPoseBottom);
         }
         // routine that will execute the path(s)
         private Command autoRoutine(){
             return sequential(
+                    waitMs(8000),
                     DDDDDstageUp,
-                    follow(follower,start3ToLaunch()),
+                    follow(follower,start4ToLaunch()),
                     DDDDDstageUp,
                     intakeOn,
                     DDDDDstageUp,
@@ -102,13 +104,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                     DDDDDstageUp,
                     resetCmd,
                     DDDDDstageUp,
-                    follow(follower,LaunchToInter1()),
-                    DDDDDstageUp,
-                    follow(follower,inter1ToInter2()),
-                    DDDDDstageUp,
-                    follow(follower, inter2ToPark())
-
-
+                    follow(follower,launchToPark())
             );
         }
         

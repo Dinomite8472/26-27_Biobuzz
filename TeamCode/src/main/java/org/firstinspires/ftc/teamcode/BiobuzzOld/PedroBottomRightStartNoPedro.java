@@ -1,23 +1,11 @@
-package org.firstinspires.ftc.teamcode.Biobuzz2026_2027;
+package org.firstinspires.ftc.teamcode.BiobuzzOld;
 
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.parkPoseTop;
-import static org.firstinspires.ftc.teamcode.OpModeStorage.start1Pose;
 
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-
-import org.firstinspires.ftc.teamcode.OpModeStorage;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "PedroBottomRightStart (No Pedro")
     public class PedroBottomRightStartNoPedro extends OpMode { //  aka Example Auto

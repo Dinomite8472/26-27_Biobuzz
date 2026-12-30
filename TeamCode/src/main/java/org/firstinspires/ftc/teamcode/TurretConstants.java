@@ -26,8 +26,8 @@ public final class TurretConstants {
     public static final double GRAVITY = 386.09;
 
     // Turret limits, clockwise-positive relative to robot forward.
-    public static double TURRET_MIN_ANGLE = -90;//-170.0;
-    public static double TURRET_MAX_ANGLE = 90;//225.0;
+    public static double TURRET_MIN_ANGLE = -60;//-170.0; // deg
+    public static double TURRET_MAX_ANGLE = 250;//225.0; // deg
 
     // 5203 19.2:1 motor.
     public static final double MOTOR_TICKS_PER_OUTPUT_REV = 537.7;
@@ -47,7 +47,7 @@ public final class TurretConstants {
     public static final double TURRET_ENCODER_SIGN = 1.0;
 
     // Conservative initial turret movement power.
-    public static final double TURRET_POWER = 0.4;
+    public static final double TURRET_POWER = 0.7;
 
     // Aim tolerance.
     public static final double TURRET_TOLERANCE_DEG = 2.0;

@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.FlywheelController;
 import org.firstinspires.ftc.teamcode.Functions;
 import org.firstinspires.ftc.teamcode.TurretConstants;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -60,17 +61,23 @@ public class BioPedroTurretTeleop extends OpMode {
 
     double wheel_Speed = 0.75;
     double intake_Speed = defIntake;
+    double outtake_Speed = defOuttake;
 
     int speedMode = 0;
     int ModeMax = 6;
     int ModeMin = 0;
 
+    double fieldCentricOffset = 0;
+
     boolean doIntake = false;
     boolean doOuttake = false; // Launch the balls into the launcher
     boolean doLauncher = false; // Launch the balls into the goal
     boolean intakeForward = true;
+    boolean outtakeForward = true;
 
     boolean scooperUp = true;
+
+    boolean currentlyLaunching = false;
 
 
     boolean autoDrive = false;
@@ -89,16 +96,23 @@ public class BioPedroTurretTeleop extends OpMode {
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
         //ExpansionHub_ServoController = hardwareMap.get(ServoController.class, "Expansion Hub");
 
+        Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        Outtake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         TurretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         ControlHub_ServoController.pwmDisable();
         //ExpansionHub_ServoController.pwmDisable();
 
-        Intake.setDirection(DcMotorSimple.Direction.REVERSE);
-        Outtake.setDirection(DcMotorSimple.Direction.REVERSE);
+        Intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        Outtake.setDirection(DcMotorSimple.Direction.FORWARD);
         Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
         TurretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        Outtake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        Launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        TurretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         // Create the shooter controllers.
@@ -112,6 +126,7 @@ public class BioPedroTurretTeleop extends OpMode {
 
             if (OpModeStorage.autonomousEndPose != null) {
                 telemetry.addLine("Saved pose found: Use it? \n[Y] yes, [A] no (discard)");
+                telemetry.update();
 
                 if(gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
                     startPose = OpModeStorage.autonomousEndPose;
@@ -169,19 +184,24 @@ public class BioPedroTurretTeleop extends OpMode {
             telemetry.update();
             opMode.requestOpModeStop();
         } else {
+            fieldCentricOffset = startPose.heading();
             follower.setPose(startPose);
             follower.update();
         }
     }
 
+    @Override
     public void loop() {
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y * wheel_Speed,
+                -gamepad1.left_stick_x * wheel_Speed,
+                ((-gamepad1.right_stick_x * wheel_Speed) / 2),
+                follower.pose().heading() - fieldCentricOffset
+        );
+
+
         if(!autoDrive) {
-            ManualDrive.driveOrHold(
-                    follower,
-                    -gamepad1.left_stick_y * wheel_Speed,
-                    -gamepad1.left_stick_x * wheel_Speed,
-                    (-gamepad1.right_stick_x * wheel_Speed) / 2
-            );
+            ManualDrive.driveOrHold(follower, powers);
         }
 
         // relocalise button
@@ -219,6 +239,24 @@ public class BioPedroTurretTeleop extends OpMode {
 
          */
 
+        if (gamepad1.xWasPressed()) {
+            doIntake = !doIntake;
+        }
+
+        if (gamepad1.yWasPressed()) {
+            scooperUp = !scooperUp;
+        }
+
+        if (gamepad1.aWasPressed()) {
+            intakeForward = !intakeForward;
+
+            if(intakeForward) {
+                Intake.setDirection(DcMotorSimple.Direction.FORWARD);
+            } else {
+                Intake.setDirection(DcMotorSimple.Direction.REVERSE);
+            }
+        }
+
         // Select shooting goal.
         if (gamepad2.dpadLeftWasPressed()) {
             autoTurret.selectGoal(AutoTurret.Goal.LEFT);
@@ -233,12 +271,6 @@ public class BioPedroTurretTeleop extends OpMode {
             flywheelController.toggle();
         }
 
-
-        if (gamepad1.xWasPressed()) {
-            gamepad2.rumble(1000);
-            gamepad2.rumble(1000);
-        }
-
         if (gamepad2.xWasPressed()) {
             doOuttake = !doOuttake;
         }
@@ -247,17 +279,13 @@ public class BioPedroTurretTeleop extends OpMode {
             doLauncher = !doLauncher;
         }
 
-        if (gamepad1.yWasPressed()) {
-            scooperUp = !scooperUp;
-        }
+        if (gamepad2.aWasPressed()) {
+            outtakeForward = !outtakeForward;
 
-        if (gamepad1.aWasPressed()) {
-            intakeForward = !intakeForward;
-
-            if(intakeForward) {
-                Intake.setDirection(DcMotorSimple.Direction.REVERSE);
+            if(outtakeForward) {
+                Outtake.setDirection(DcMotorSimple.Direction.FORWARD);
             } else {
-                Intake.setDirection(DcMotorSimple.Direction.FORWARD);
+                Outtake.setDirection(DcMotorSimple.Direction.REVERSE);
             }
         }
 
@@ -275,10 +303,18 @@ public class BioPedroTurretTeleop extends OpMode {
 
         }
 
-        if (doIntake) {
-            Intake.setPower(intake_Speed);
-        } else {
-            Intake.setPower(0);
+        if(!currentlyLaunching) {
+            if (doIntake) {
+                Intake.setPower(intake_Speed);
+            } else {
+                Intake.setPower(0);
+            }
+
+            if (doOuttake) {
+                Outtake.setPower(outtake_Speed);
+            } else {
+                Outtake.setPower(0);
+            }
         }
 
         if (scooperUp) {
@@ -290,7 +326,7 @@ public class BioPedroTurretTeleop extends OpMode {
 
         follower.update();
 
-        autoTurret.update(follower);
+        //autoTurret.update(follower); TODO uncomment whe you want to use
 
         /*
 // Calculate the flywheel target from the turret's shot solution.
@@ -328,28 +364,34 @@ public class BioPedroTurretTeleop extends OpMode {
 
          */
 
-        // TEMPORARY FLYWHEEL TEST: fixed 2000 RPM
+        // TEMPORARY FLYWHEEL TEST
         flywheelController.setTargetVelocity(
                 TurretConstants.flywheelRpmToTicksPerSecond(modeGet(speedMode))
         );
 
         flywheelController.update();
 
-        flywheelController.update();
-
         if(autoTurret.hasValidSolution()) {
             if(flywheelController.isEnabled()) {
                 if(flywheelController.isAtSpeed()){
+                    currentlyLaunching = true;
                     Light1.setPosition(lightColorToPosition("Blue"));
+                    Outtake.setPower(outtake_Speed);
+                    Intake.setPower(intake_Speed);
                 } else {
                     Light1.setPosition(lightColorToPosition("Violet"));
+
                 }
             } else {
                 Light1.setPosition(lightColorToPosition("Indigo"));
+                currentlyLaunching = false;
             }
         } else {
             Light1.setPosition(lightColorToPosition("Yellow"));
+            currentlyLaunching = false;
         }
+
+
 
         // Red = Something wrong / no pose
         // Orange =

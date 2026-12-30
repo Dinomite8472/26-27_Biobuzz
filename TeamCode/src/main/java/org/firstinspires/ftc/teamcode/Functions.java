@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Functions {
@@ -1402,7 +1404,7 @@ public class Functions {
         telemetry.update();
     }
 
-    public static List<LLResultTypes.FiducialResult> getLLAprilTags(Limelight3A limelight) {
+    public static List<LLResultTypes.FiducialResult> getLLResults(Limelight3A limelight) {
         LLResult limelightResult = limelight.getLatestResult();
         if (limelightResult != null && limelightResult.isValid()) {
             return limelightResult.getFiducialResults();
@@ -1436,6 +1438,16 @@ public class Functions {
         telemetry.addLine("N/A");
     }
 
+    public static List<Integer> getAprilTagIDs (List<LLResultTypes.FiducialResult> fiducials) {
+        List<Integer> temp = new ArrayList<>();
+
+        for (LLResultTypes.FiducialResult fiducial : fiducials) {
+            int id = fiducial.getFiducialId();
+            temp.add(id);
+        }
+        return temp;
+    }
+
     public static int LimeLightPipelines(String pipeline) {
         switch (pipeline) {
             case "LLAprilTags":
@@ -1447,6 +1459,15 @@ public class Functions {
             default:
                 return -1;
         }
+    }
+
+    public static int compareIntegerLists(List<Integer> list1, List<Integer> list2) {
+        Collections.sort(list1);
+        Collections.sort(list2);
+
+        list1.retainAll(list2);
+
+        return list1.size();
     }
 
     public static double clamp(double value, double max, double min){

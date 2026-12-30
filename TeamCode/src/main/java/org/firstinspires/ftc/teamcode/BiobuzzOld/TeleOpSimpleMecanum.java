@@ -1,12 +1,8 @@
-package org.firstinspires.ftc.teamcode.Biobuzz2026_2027;
+package org.firstinspires.ftc.teamcode.BiobuzzOld;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoController;
-
-import org.firstinspires.ftc.teamcode.Functions;
 
 @TeleOp(name = "TeleOp (Simple Mecanum")
 public class TeleOpSimpleMecanum extends LinearOpMode {

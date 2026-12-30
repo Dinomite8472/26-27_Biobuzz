@@ -1,8 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 //Make sure this matches your file location
 
+import static com.pedropathing.api.Paths.line;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+
+import java.util.List;
 
 public class OpModeStorage {
     public static Pose autonomousEndPose;
@@ -10,8 +15,16 @@ public class OpModeStorage {
     // Why do we put our speed and time constants in the opMode class and
     //not the constants class? Who knows! - Patrick Adams 12/5/2026
 
+    public static final List<Integer> BlueRight = List.of(42, 43, 44, 45);
+    public static final List<Integer> BlueLeft = List.of(38, 39, 40, 41);
+    public static final List<Integer> RedRight = List.of(34, 35, 36, 37);
+    public static final List<Integer> RedLeft = List.of(30, 31, 32, 33);
+
+    public static final int requiredMatches = 3; // # of April tags that must be the same before you launch
+
     public static final double defLauncher = 0.7187 ; // Power
-    public static final double defIntake = 1; // Power
+    public static final double defIntake = 0.55; // Power
+    public static final double defOuttake = 0.65; // Power
 
     public static final double StopperServo_Normal = 0.425; // Position
     public static final double StopperServo_Up = 0.35; // Position
@@ -77,6 +90,11 @@ public class OpModeStorage {
 
     public static final Pose intermediate5 = p.of(107, 28, 180);
     public static final Pose intermediate6 = p.of(107, 50, 180);
+
+
+
+
+
 
 
 }
